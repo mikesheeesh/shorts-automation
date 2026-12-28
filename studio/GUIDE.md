@@ -24,4 +24,4 @@ every day and deletes it from the queue. What went out is in `content/published.
 - No medical, political, sexual, self-harm or violent topics, no real living people, no known characters, logos or songs.
 
 ## Topics already used (also check `content/scripts_pool.json`, `content/published.json` and `queue/`)
-decoy effect, occupied waiting time, inattentional blindness, same-color illusion, Ben Franklin effect, endowed progress
+decoy effect, occupied waiting time, inattentional blindness, same-color illusion, Ben Franklin effect, endowed progress, anticipation in football (Ronaldo in the dark, Messi walking)
