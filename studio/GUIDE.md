@@ -25,3 +25,8 @@ every day and deletes it from the queue. What went out is in `content/published.
 
 ## Topics already used (also check `content/scripts_pool.json`, `content/published.json` and `queue/`)
 decoy effect, occupied waiting time, inattentional blindness, same-color illusion, Ben Franklin effect, endowed progress, anticipation in football (Ronaldo in the dark, Messi walking)
+
+## Football videos
+`duo.py` has the channel's own cartoon footballers: Blaze (red curls, orange kit, always running) and Sage (locs in a bun,
+teal glasses, purple kit, calm). Use them for true football stories. The narration may name real players when the facts are
+checked, but nobody on screen may resemble a real player, and no club badges or match footage. `duo.py` uses the voice files of `football`.
