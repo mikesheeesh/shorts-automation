@@ -1,0 +1,52 @@
+name: Publish queue
+
+on:
+  schedule:
+    - cron: "7 16 * * 1,3,5"   # Mon/Wed/Fri 18:07 Athens in winter, 19:07 in summer
+  workflow_dispatch:
+    inputs:
+      check_only:
+        description: "Test the sign-in only, upload nothing"
+        type: boolean
+        default: true
+
+permissions:
+  contents: write
+
+concurrency:
+  group: publish
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref_name }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install google-api-python-client google-auth-oauthlib google-auth-httplib2
+      - name: Prepare credentials
+        env:
+          CLIENT_SECRET_JSON: ${{ secrets.CLIENT_SECRET_JSON }}
+          TOKEN_JSON: ${{ secrets.TOKEN_JSON }}
+        run: |
+          mkdir -p credentials
+          printf '%s' "$CLIENT_SECRET_JSON" > credentials/client_secret.json
+          printf '%s' "$TOKEN_JSON" > credentials/token.json
+      - name: Check only
+        if: github.event_name == 'workflow_dispatch' && inputs.check_only
+        run: python scripts/publish_queue.py --check
+      - name: Upload the next video
+        if: github.event_name == 'schedule' || !inputs.check_only
+        run: python scripts/publish_queue.py
+      - name: Take it out of the queue
+        if: github.event_name == 'schedule' || !inputs.check_only
+        run: |
+          git config user.name "shorts-automation-bot"
+          git config user.email "actions@users.noreply.github.com"
+          git add -A queue content/published.json
+          git commit -m "chore: published next video [skip ci]"
+          for i in 1 2 3; do git pull --rebase && git push && exit 0; sleep 5; done; exit 1

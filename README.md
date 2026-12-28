@@ -1,5 +1,11 @@
 # Shorts Automation — αυτόματο pipeline για YouTube Shorts
 
+> **Από 28/12/2026 το κανάλι τρέχει με ουρά έτοιμων βίντεο.** Το `.github/workflows/publish.yml` ανεβάζει
+> το επόμενο βίντεο από το `queue/` κάθε Δευτέρα, Τετάρτη και Παρασκευή (18:07 Αθήνα τον χειμώνα).
+> Κάθε βίντεο είναι ένας φάκελος `queue/NNN-όνομα/` με `video.mp4` και `meta.json` (τίτλος, περιγραφή, tags).
+> Ό,τι ανέβηκε γράφεται στο `content/published.json`. Ο κώδικας που ζωγραφίζει τα βίντεο είναι στο `studio/`.
+> Το παλιό `shorts.yml` είναι απενεργοποιημένο, και το εβδομαδιαίο OAuth refresh παρακάτω **δεν χρειάζεται πια**.
+
 Παράγει faceless βίντεο (ψυχολογικά facts, αγγλικά) και τα ανεβάζει σε YouTube Shorts.
 100% δωρεάν εργαλεία: `edge-tts` (φωνή), Pexels API (background clips), `ffmpeg` (σύνθεση),
 YouTube Data API v3 (upload), **GitHub Actions** (χρονοπρογραμματισμός — τρέχει στο cloud,
