@@ -1,0 +1,2 @@
+for n in "$@"; do (python $n.py part 0 2 & python $n.py part 1 2 & wait); printf "file part0.mp4\nfile part1.mp4\n" > $n/l.txt
+ffmpeg -v error -y -f concat -i $n/l.txt -i $n/mix.wav -map 0:v -map 1:a -c:v copy -af loudnorm=I=-14:TP=-1.5:LRA=8,aresample=48000 -c:a aac -b:a 192k -movflags +faststart -shortest $n/$n.mp4 && echo $n $(ffprobe -v error -show_entries format=duration,size -of csv=p=0 $n/$n.mp4); done
