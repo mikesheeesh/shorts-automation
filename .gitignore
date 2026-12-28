@@ -10,3 +10,14 @@ assets/cache/
 output/*.mp4
 
 logs/*.jsonl
+studio/v/
+studio/*.onnx
+studio/*.bin
+studio/*.so
+studio/*/vo.wav
+studio/*/mix.wav
+studio/*/*.mp4
+studio/*/*.jpg
+studio/*/l.txt
+studio/*/t.json
+credentials/
