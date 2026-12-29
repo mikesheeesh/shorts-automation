@@ -31,8 +31,16 @@ def go(name):
         q=T(1.1); put(fx,flt(r.normal(size=len(q)),[900,6000],'band')*(q/1.1)**3,M.V0-.4,.30)
         ir=r.normal(size=(int(2.2*SR),2))*np.exp(-np.arange(int(2.2*SR))/SR*2.6)[:,None]; ir/=np.sqrt((ir**2).sum(0)); mus=mus+.35*np.stack([fftconvolve(mus[:,k],ir[:,k])[:N] for k in(0,1)],1); mg,fg=1.15,.75
     else:
-        s8=30/mu['bpm']; dr=mu.get('drop',(1e9,1e9))
-        for i in range(int(F.DUR/s8)+1):
+        s8=30/mu['bpm']; dr=mu.get('drop',(1e9,1e9)); wz=mu.get('style')=='waltz'
+        if wz:   # oom-pah-pah: tuba on one, plucked chord on two and three, a reed tune on top
+            b=60/mu['bpm']; hu=mu['hush']
+            for i in range(int(F.DUR/b)+1):
+                t=i*b; ro,ch=mu['prog'][(i//3)%len(mu['prog'])]; m=mu['tune'][i%len(mu['tune'])]
+                if hu[0]<t<hu[1]: continue
+                if i%3==0: q=T(.5); f=hz(ro); put(mus,np.tanh(1.5*sn(f,q)+.6*sn(2*f,q)+.35*sn(3*f,q))*np.exp(-q*5)*np.minimum(1,q/.015),t,.22)
+                else: [put(mus,note(x,'pluck'),t+.006*j,.07,.3*(j-1)) for j,x in enumerate(ch)]
+                if m and t>F.L(1)-.1: q=T(.42); f=hz(m)*(1+0*q); ph=2*np.pi*f*q+.05*np.sin(2*np.pi*5.5*q); put(mus,sum(np.sin(h*ph)/h**1.6 for h in(1,3,5,7))*np.minimum(1,q/.02)*np.clip((.42-q)/.12,0,1),t,.05,-.25)
+        for i in range(0 if wz else int(F.DUR/s8)+1):
             t=i*s8; ro,ch=mu['prog'][(i//8)%4]; k=i%8; p=mu['pat'][k]
             if dr[0]<t<dr[1]: continue
             if p is not None: put(mus,note(ch[p]+(12 if (i//32)%2 else 0),mu['inst']),t,.17,.35*(-1)**k)
@@ -52,6 +60,7 @@ def go(name):
             elif k=='fall': q=T(.75); put(fx,np.sin(2*np.pi*(700*q-330*q*q))*np.exp(-q*2.2),t,.16)
             elif k=='whoosh': q=T(.45); put(fx,flt(r.normal(size=len(q)),[700,4000],'band')*np.sin(np.pi*q/.45)**2,t-.1,.45)
             elif k=='boing': q=T(.20); put(fx,np.sin(2*np.pi*(250*q+190*q*q))*np.exp(-q*19)+.3*flt(r.normal(size=len(q)),1200,'low')*np.exp(-q*60),t,.75)
+            elif k=='hoof': q=T(.16); put(fx,(sn(620,q)*np.exp(-q*55)+.7*sn(290,q)*np.exp(-q*32)+.3*flt(r.normal(size=len(q)),1800,'low')*np.exp(-q*90)),t,.62)
             elif k=='bounce': q=T(.14); put(fx,sn(165,q)*np.exp(-q*30),t,.32,.3)
     v,_=sf.read(f'{name}/vo.wav'); v=resample_poly(v,2,1)[:N]; v=np.pad(v,(0,N-len(v))); v=flt(v,75,'high'); v/=abs(v).max(); v=np.tanh(1.5*v)/np.tanh(1.5)*.82
     e=np.convolve(abs(v),np.ones(4800)/4800,'same'); duck=1-.5*np.clip(e/.09,0,1); m=mus*duck[:,None]*mg+fx*fg+v[:,None]; k=int(.12*SR); m[-k:]*=np.linspace(1,0,k)[:,None]
