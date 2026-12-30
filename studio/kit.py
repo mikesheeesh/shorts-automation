@@ -55,7 +55,7 @@ def line(c,pts,lw,col,cap=True):
     for p in pts: c.line_to(*p)
     c.set_line_width(lw); c.set_line_cap(C.LINE_CAP_ROUND if cap else C.LINE_CAP_BUTT); c.set_line_join(C.LINE_JOIN_ROUND); c.set_source_rgb(*col); c.stroke()
 class Film:
-    cap=dict(y=1420,size=104,hi=BUT,lo=(1,1,1),out=INK,ow=30,plate=None); zoom=.03; punch=.10; quiet=()
+    cap=dict(y=1420,size=104,hi=BUT,lo=(1,1,1),out=INK,ow=30,plate=None); zoom=.03; punch=.10; crf=18; quiet=()
     def __init__(s,name): s.name=name; j=json.load(open(f'{name}/t.json')); s.LN=j['lines']; s.DUR=j['dur']; s.S=[]; s.groups()
     def w(s,l,p,n=0): return [x for x in s.LN[l]['words'] if x[0].lower().startswith(p)][n][1]
     def L(s,i): return s.LN[i]['start']-.05
@@ -89,7 +89,7 @@ class Film:
     def raw(s,t): return bytes(s.frame(t).get_data())
     def part(s,n,m):
         N=round(s.DUR*FPS); o=f'{s.name}/part{n}.mp4'; tmp=f'{s.name}/tmp_part{n}.mp4'
-        p=subprocess.Popen(['ffmpeg','-v','error','-y','-f','rawvideo','-pix_fmt','bgr0','-s','1080x1920','-r','30','-i','-','-c:v','libx264','-crf','18','-preset','veryfast','-pix_fmt','yuv420p','-colorspace','bt709','-color_primaries','bt709','-color_trc','bt709','-vf','scale=out_color_matrix=bt709',tmp],stdin=subprocess.PIPE)
+        p=subprocess.Popen(['ffmpeg','-v','error','-y','-f','rawvideo','-pix_fmt','bgr0','-s','1080x1920','-r','30','-i','-','-c:v','libx264','-crf',str(s.crf),'-preset','veryfast','-pix_fmt','yuv420p','-colorspace','bt709','-color_primaries','bt709','-color_trc','bt709','-vf','scale=out_color_matrix=bt709',tmp],stdin=subprocess.PIPE)
         for i in range(N*n//m,N*(n+1)//m): p.stdin.write(s.raw(i/FPS))
         p.stdin.close(); assert p.wait()==0; os.rename(tmp,o)
     def sheet(s,ts=None):

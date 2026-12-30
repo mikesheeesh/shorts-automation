@@ -25,7 +25,8 @@ every day and deletes it from the queue. What went out is in `content/published.
 
 ## Topics already used (also check `content/scripts_pool.json`, `content/published.json` and `queue/`)
 decoy effect, occupied waiting time, inattentional blindness, same-color illusion, Ben Franklin effect, endowed progress, anticipation in football (Ronaldo in the dark, Messi walking),
-Clever Hans the counting horse (`hans.py`: chalk drawings on a blackboard, waltz music)
+Clever Hans the counting horse (`hans.py`: chalk drawings on a blackboard, waltz music),
+the invisible scar experiment (`scar.py`: two-ink navy and coral poster print with halftone dots, finger-snap jazz)
 
 ## Football videos
 `duo.py` has the channel's own cartoon footballers: Blaze (red curls, orange kit, always running) and Sage (locs in a bun,

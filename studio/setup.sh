@@ -9,5 +9,6 @@ B=https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.0
 [ -s k.onnx ] || curl -fsSL -o k.onnx $B/kokoro-v1.0.onnx
 mkdir -p ~/.fonts && curl -fsSL -o ~/.fonts/ArchivoBlack.ttf https://raw.githubusercontent.com/google/fonts/main/ofl/archivoblack/ArchivoBlack-Regular.ttf && fc-cache -f
 curl -fsSL -o ~/.fonts/CabinSketch.ttf https://raw.githubusercontent.com/google/fonts/main/ofl/cabinsketch/CabinSketch-Bold.ttf && curl -fsSL -o ~/.fonts/CabinCondensed.ttf https://raw.githubusercontent.com/google/fonts/main/ofl/cabincondensed/CabinCondensed-Bold.ttf && fc-cache -f  # chalk letters, hans.py
+curl -fsSL -o ~/.fonts/DelaGothic.ttf https://raw.githubusercontent.com/google/fonts/main/ofl/delagothicone/DelaGothicOne-Regular.ttf && fc-cache -f  # poster letters, scar.py
 gcc -O3 -march=native -ffast-math -shared -fPIC r.c -o r.so -lm 2>/dev/null
 echo READY

@@ -40,6 +40,16 @@ def go(name):
                 if i%3==0: q=T(.5); f=hz(ro); put(mus,np.tanh(1.5*sn(f,q)+.6*sn(2*f,q)+.35*sn(3*f,q))*np.exp(-q*5)*np.minimum(1,q/.015),t,.22)
                 else: [put(mus,note(x,'pluck'),t+.006*j,.07,.3*(j-1)) for j,x in enumerate(ch)]
                 if m and t>F.L(1)-.1: q=T(.42); f=hz(m)*(1+0*q); ph=2*np.pi*f*q+.05*np.sin(2*np.pi*5.5*q); put(mus,sum(np.sin(h*ph)/h**1.6 for h in(1,3,5,7))*np.minimum(1,q/.02)*np.clip((.42-q)/.12,0,1),t,.05,-.25)
+        if mu.get('style')=='noir':   # finger-snap jazz: walking bass, brushed ride, a few vibraphone notes
+            wz=True; b=60/mu['bpm']; hu=mu['hush']; ok=lambda t:not any(p<t<q for p,q in hu)
+            for i in range(int(F.DUR/b)+1):
+                t=i*b
+                if not ok(t): continue
+                m=mu['walk'][i%len(mu['walk'])]; q=T(.55); f=hz(m); put(mus,(np.tanh(2*sn(f,q))+.5*sn(2*f,q)*np.exp(-q*9)+.2*sn(3*f,q)*np.exp(-q*16))*np.exp(-q*4.2)*np.minimum(1,q/.008),t,.27)
+                for o,g in((0,.10),)+(((.667,.07),) if i%2 else ()): q=T(.16); put(mus,flt(r.normal(size=len(q)),[5000,11000],'band')*np.exp(-q*22),t+o*b,g,.35)
+                if i%2: q=T(.09); put(mus,flt(r.normal(size=len(q)),[1500,3800],'band')*np.exp(-q*60)+.5*sn(2100,q)*np.exp(-q*90),t,.24,-.3)
+                for o,x in mu['vibes'].get(i%32,()):
+                    q=T(1.9); f=hz(x); put(mus,(sn(f,q)+.22*sn(4*f,q)*np.exp(-q*7))*(1+.35*np.sin(2*np.pi*5*q))*np.exp(-q*2.1)*np.minimum(1,q/.004),t+o*b,.075,-.2)
         for i in range(0 if wz else int(F.DUR/s8)+1):
             t=i*s8; ro,ch=mu['prog'][(i//8)%4]; k=i%8; p=mu['pat'][k]
             if dr[0]<t<dr[1]: continue
@@ -50,8 +60,8 @@ def go(name):
                 if k in(2,6): put(mus,snap(),t,.26 if mu['inst']!='harpsi' else .15)
                 put(mus,hat(),t,.09 if k%2 else .05,.3)
             elif mu['inst']=='bell' and k in(0,3): put(mus,kick(),t,.30)
-        mg,fg=.95,.55
-        for i,(a,f) in enumerate(F.S[1:]): q=T(.28); n=r.normal(size=len(q)); put(fx,(flt(n,[500,2200],'band')*(1-q/.28)+flt(n,[2000,7000],'band')*q/.28)*np.sin(np.pi*q/.28)**2,a-.17,.32,.3*(-1)**i)
+        mg,fg=.95*mu.get('vol',1),.55
+        for i,(a,f) in enumerate(F.S[1:]): q=T(.28); n=r.normal(size=len(q)); put(fx,(flt(n,[500,2200],'band')*(1-q/.28)+flt(n,[2000,7000],'band')*q/.28)*np.sin(np.pi*q/.28)**2,a-.17,mu.get('cut',.32),.3*(-1)**i)
         for t,k in M.SFX:
             if k=='pop': q=T(.11); put(fx,np.sin(2*np.pi*(520*q+1500*q*q))*np.exp(-q*32),t,.4)
             elif k=='thud': q=T(.4); put(fx,np.sin(2*np.pi*(52*q+6*(1-np.exp(-q*28))))*np.exp(-q*9)+.35*flt(r.normal(size=len(q)),900,'low')*np.exp(-q*24),t,.7)
