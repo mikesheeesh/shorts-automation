@@ -31,7 +31,7 @@ def go(name):
         q=T(1.1); put(fx,flt(r.normal(size=len(q)),[900,6000],'band')*(q/1.1)**3,M.V0-.4,.30)
         ir=r.normal(size=(int(2.2*SR),2))*np.exp(-np.arange(int(2.2*SR))/SR*2.6)[:,None]; ir/=np.sqrt((ir**2).sum(0)); mus=mus+.35*np.stack([fftconvolve(mus[:,k],ir[:,k])[:N] for k in(0,1)],1); mg,fg=1.15,.75
     else:
-        s8=30/mu['bpm']; dr=mu.get('drop',(1e9,1e9)); wz=mu.get('style')=='waltz'
+        s8=30/mu.get('bpm',120); dr=mu.get('drop',(1e9,1e9)); wz=mu.get('style')=='waltz'
         if wz:   # oom-pah-pah: tuba on one, plucked chord on two and three, a reed tune on top
             b=60/mu['bpm']; hu=mu['hush']
             for i in range(int(F.DUR/b)+1):
@@ -50,6 +50,28 @@ def go(name):
                 if i%2: q=T(.09); put(mus,flt(r.normal(size=len(q)),[1500,3800],'band')*np.exp(-q*60)+.5*sn(2100,q)*np.exp(-q*90),t,.24,-.3)
                 for o,x in mu['vibes'].get(i%32,()):
                     q=T(1.9); f=hz(x); put(mus,(sn(f,q)+.22*sn(4*f,q)*np.exp(-q*7))*(1+.35*np.sin(2*np.pi*5*q))*np.exp(-q*2.1)*np.minimum(1,q/.004),t+o*b,.075,-.2)
+        if mu.get('style')=='harp':   # plucked harp in six-eight over a fiddle drone, frame drum, falling water
+            wz=True; e8=.205; st=mu['still']; r2=np.random.default_rng(5); tt=np.arange(N)/SR
+            def harp(m):
+                f=hz(m); n=int(SR/f); y=np.zeros(int(1.5*SR)); y[:n]=np.convolve(r2.uniform(-1,1,n),np.ones(9)/9,'same')
+                for i in range(n,len(y),n): b=y[i-n:i]; k=len(y[i:i+n]); y[i:i+n]=(.996*(.5*b+.5*np.roll(b,1)))[:k]
+                return y/abs(y).max()*np.minimum(1,np.arange(len(y))/60)
+            H={m:harp(m) for m in(50,52,55,57,59,62,64,66,67,69,71,74,76,78,79,81,83,86)}
+            bars=[(50,(62,69,74,78,74,69)),(55,(62,67,71,74,71,67)),(57,(64,69,71,76,71,69)),(50,(62,66,69,74,69,66))]; tune=[86,0,83,81,0,78, 79,0,81,83,0,0, 81,0,78,76,0,74, 76,78,0,74,0,0]
+            for i in range(int(F.DUR/e8)+1):
+                t=i*e8; ro,ar=bars[(i//6)%4]; k=i%6; full_=t>st[1]-.05
+                if st[0]<t<st[1]-.05: continue
+                if full_ or k in(0,2,4): put(mus,H[ar[k]],t,.17,.3*(-1)**k)
+                if k==0: put(mus,H[ro],t,.22)
+                if full_:
+                    if tune[i%24]: put(mus,H[tune[i%24]],t,.15,-.2)
+                    if k in(0,3,5): q=T(.32); put(mus,(np.sin(2*np.pi*(74*q+2.5*(1-np.exp(-q*30))))*np.exp(-q*13)+.18*flt(r.normal(size=len(q)),1500,'low')*np.exp(-q*50)),t,{0:.42,3:.26,5:.14}[k])
+            on=np.interp(tt,[0,1,st[0]-.05,st[0]+.05,st[1]-.1,st[1]+.6,F.DUR],[.6,1,1,0,0,.8,.8])
+            for m,g in((50,.05),(57,.04),(62,.022)): f=hz(m); ph=2*np.pi*f*tt+.03*np.sin(2*np.pi*5*tt); mus+=(sum(np.sin(h*ph)/h**1.3 for h in range(1,7))*g*on*(1+.15*np.sin(tt*1.7+m)))[:,None]
+            q=T(st[1]-st[0]); x=sum(np.sin(2*np.pi*hz(m)*q+m)*(1+.3*np.sin(q*(2+m%3))) for m in(81,86,88))*np.minimum(1,q/.5)*np.clip((st[1]-st[0]-q)/.5,0,1); put(mus,x,st[0],.016)   # near silence while the picture is still
+            wv=flt(r.normal(size=(N)),[250,1800],'band')+.35*flt(r.normal(size=N),[1800,7000],'band'); en=np.zeros(N)
+            for a,b in mu['water']: en=np.maximum(en,np.clip((tt-a)/.15+(a==0),0,1)*np.clip((b-tt)/.06,0,1))
+            mus+=(wv*en*.10*(1+.2*np.sin(tt*2.3)))[:,None]
         for i in range(0 if wz else int(F.DUR/s8)+1):
             t=i*s8; ro,ch=mu['prog'][(i//8)%4]; k=i%8; p=mu['pat'][k]
             if dr[0]<t<dr[1]: continue
