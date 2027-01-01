@@ -11,5 +11,6 @@ mkdir -p ~/.fonts && curl -fsSL -o ~/.fonts/ArchivoBlack.ttf https://raw.githubu
 curl -fsSL -o ~/.fonts/CabinSketch.ttf https://raw.githubusercontent.com/google/fonts/main/ofl/cabinsketch/CabinSketch-Bold.ttf && curl -fsSL -o ~/.fonts/CabinCondensed.ttf https://raw.githubusercontent.com/google/fonts/main/ofl/cabincondensed/CabinCondensed-Bold.ttf && fc-cache -f  # chalk letters, hans.py
 curl -fsSL -o ~/.fonts/DelaGothic.ttf https://raw.githubusercontent.com/google/fonts/main/ofl/delagothicone/DelaGothicOne-Regular.ttf && fc-cache -f  # poster letters, scar.py
 curl -fsSL -o ~/.fonts/LilitaOne.ttf https://raw.githubusercontent.com/google/fonts/main/ofl/lilitaone/LilitaOne-Regular.ttf && fc-cache -f  # paper letters, falls.py
+curl -fsSL -o ~/.fonts/Barlow-ExtraBold.ttf https://raw.githubusercontent.com/google/fonts/main/ofl/barlow/Barlow-ExtraBold.ttf && fc-cache -f  # sign letters, strike.py
 gcc -O3 -march=native -ffast-math -shared -fPIC r.c -o r.so -lm 2>/dev/null
 echo READY

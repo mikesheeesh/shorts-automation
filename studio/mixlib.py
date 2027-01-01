@@ -72,6 +72,22 @@ def go(name):
             wv=flt(r.normal(size=(N)),[250,1800],'band')+.35*flt(r.normal(size=N),[1800,7000],'band'); en=np.zeros(N)
             for a,b in mu['water']: en=np.maximum(en,np.clip((tt-a)/.15+(a==0),0,1)*np.clip((b-tt)/.06,0,1))
             mus+=(wv*en*.10*(1+.2*np.sin(tt*2.3)))[:,None]
+        if mu.get('style')=='metro':   # night-train electronica: pumping pads, sixteenth-note arpeggio, rails clacking
+            wz=True; b=60/mu['bpm']; a0,a1=mu['hush']; tt=np.arange(N)/SR; pad=np.zeros((N,2)); ch=[(38,(62,65,69,76)),(34,(58,65,69,74)),(41,(60,65,69,77)),(36,(60,64,67,74))]
+            saw=lambda f,q,n,p=1.:sum(np.sin(2*np.pi*f*h*q+h*p)/h for h in range(1,n)); hush=lambda t:a0<t<a1-.02
+            for i in range(int(F.DUR/(4*b))+1):
+                ro,cs=ch[i%4]; t=i*4*b; q=T(4*b); e=np.minimum(1,q/.05)*np.clip((4*b-q)/.05,0,1)
+                for j,x in enumerate(cs): [put(pad,saw(hz(x+de),q,7,j)*e,t,.030,(j-1.5)*.4+de) for de in(-.07,.08)]
+                for k in range(16):
+                    u=t+k*b/4
+                    if hush(u): continue
+                    q=T(.22); x=cs[(0,2,1,3,2,1,3,0)[k%8]]+12*(k%3==0); put(mus,saw(hz(x),q,2+int(5*(.5+.5*np.sin(u*.9))))*np.exp(-q*15)*np.minimum(1,q/.003),u,.075,.5*(-1)**k)
+                    if k%4==2 or k%8==7: q=T(.17); f=hz(ro); put(mus,np.tanh(2*saw(f,q,6))*np.exp(-q*9)*np.minimum(1,q/.004),u,.20)
+                    if u>F.L(1)-.05:
+                        if k%4==0: put(mus,kick(),u,.46)
+                        if k%4==2: put(mus,hat(),u,.13,.3)
+                    if k in(6,7): q=T(.09); put(mus,(sn(310,q)+.6*flt(r.normal(size=len(q)),[400,2400],'band'))*np.exp(-q*52),u-(.04 if k==7 else 0),.17,-.35)   # rails
+            pump=.35+.65*np.clip((tt%b)/(b*.7),0,1); gate=np.where((tt>a0)&(tt<a1),.0,1.); gate=np.convolve(gate,np.ones(960)/960,'same'); mus+=pad*(pump*gate)[:,None]
         for i in range(0 if wz else int(F.DUR/s8)+1):
             t=i*s8; ro,ch=mu['prog'][(i//8)%4]; k=i%8; p=mu['pat'][k]
             if dr[0]<t<dr[1]: continue
@@ -93,6 +109,8 @@ def go(name):
             elif k=='whoosh': q=T(.45); put(fx,flt(r.normal(size=len(q)),[700,4000],'band')*np.sin(np.pi*q/.45)**2,t-.1,.45)
             elif k=='boing': q=T(.20); put(fx,np.sin(2*np.pi*(250*q+190*q*q))*np.exp(-q*19)+.3*flt(r.normal(size=len(q)),1200,'low')*np.exp(-q*60),t,.75)
             elif k=='hoof': q=T(.16); put(fx,(sn(620,q)*np.exp(-q*55)+.7*sn(290,q)*np.exp(-q*32)+.3*flt(r.normal(size=len(q)),1800,'low')*np.exp(-q*90)),t,.62)
+            elif k=='chime': [put(fx,(lambda q:(sn(f,q)+.3*sn(2*f,q))*np.exp(-q*4.5)*np.minimum(1,q/.004))(T(.9)),t+.16*j,.26) for j,f in enumerate((587.3,880,1174.7))]
+            elif k=='crumble': [put(fx,(lambda q:(flt(r.normal(size=len(q)),[300,2600],'band')+.8*sn(r.uniform(140,420),q))*np.exp(-q*38))(T(.13)),t+.045*j+r.uniform(0,.03),.5*(1-j/16),r.uniform(-.6,.6)) for j in range(13)]
             elif k=='bounce': q=T(.14); put(fx,sn(165,q)*np.exp(-q*30),t,.32,.3)
     v,_=sf.read(f'{name}/vo.wav'); v=resample_poly(v,2,1)[:N]; v=np.pad(v,(0,N-len(v))); v=flt(v,75,'high'); v/=abs(v).max(); v=np.tanh(1.5*v)/np.tanh(1.5)*.82
     e=np.convolve(abs(v),np.ones(4800)/4800,'same'); duck=1-.5*np.clip(e/.09,0,1); m=mus*duck[:,None]*mg+fx*fg+v[:,None]; k=int(.12*SR); m[-k:]*=np.linspace(1,0,k)[:,None]
