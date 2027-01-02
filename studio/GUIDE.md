@@ -28,7 +28,8 @@ decoy effect, occupied waiting time, inattentional blindness, same-color illusio
 Clever Hans the counting horse (`hans.py`: chalk drawings on a blackboard, waltz music),
 the invisible scar experiment (`scar.py`: two-ink navy and coral poster print with halftone dots, finger-snap jazz),
 the waterfall illusion / motion aftereffect (`falls.py`: cut-paper diorama with soft shadows, viewer test with a frozen picture, harp in six-eight),
-the London Tube strike of 2014 and keeping a habit unchecked (`strike.py`: transit-map diagram with a yellow dot as the hero, night-train electronica)
+the London Tube strike of 2014 and keeping a habit unchecked (`strike.py`: transit-map diagram with a yellow dot as the hero, night-train electronica),
+the 17,000 lost wallets and honesty (`wallet.py`: pixel-art video game narrated by the wallet itself, chiptune)
 
 ## Football videos
 `duo.py` has the channel's own cartoon footballers: Blaze (red curls, orange kit, always running) and Sage (locs in a bun,

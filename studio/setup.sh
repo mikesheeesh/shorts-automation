@@ -12,5 +12,6 @@ curl -fsSL -o ~/.fonts/CabinSketch.ttf https://raw.githubusercontent.com/google/
 curl -fsSL -o ~/.fonts/DelaGothic.ttf https://raw.githubusercontent.com/google/fonts/main/ofl/delagothicone/DelaGothicOne-Regular.ttf && fc-cache -f  # poster letters, scar.py
 curl -fsSL -o ~/.fonts/LilitaOne.ttf https://raw.githubusercontent.com/google/fonts/main/ofl/lilitaone/LilitaOne-Regular.ttf && fc-cache -f  # paper letters, falls.py
 curl -fsSL -o ~/.fonts/Barlow-ExtraBold.ttf https://raw.githubusercontent.com/google/fonts/main/ofl/barlow/Barlow-ExtraBold.ttf && fc-cache -f  # sign letters, strike.py
+curl -fsSL -o ~/.fonts/Jersey10.ttf https://raw.githubusercontent.com/google/fonts/main/ofl/jersey10/Jersey10-Regular.ttf && fc-cache -f  # pixel letters, wallet.py
 gcc -O3 -march=native -ffast-math -shared -fPIC r.c -o r.so -lm 2>/dev/null
 echo READY

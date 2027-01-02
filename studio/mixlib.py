@@ -88,6 +88,22 @@ def go(name):
                         if k%4==2: put(mus,hat(),u,.13,.3)
                     if k in(6,7): q=T(.09); put(mus,(sn(310,q)+.6*flt(r.normal(size=len(q)),[400,2400],'band'))*np.exp(-q*52),u-(.04 if k==7 else 0),.17,-.35)   # rails
             pump=.35+.65*np.clip((tt%b)/(b*.7),0,1); gate=np.where((tt>a0)&(tt<a1),.0,1.); gate=np.convolve(gate,np.ones(960)/960,'same'); mus+=pad*(pump*gate)[:,None]
+        if mu.get('style')=='chip':   # game-console music: pulse-wave tune, triangle bass, noise drums, fast broken chords
+            wz=True; e8=30/mu['bpm']; hu=mu['hush']; ch=[(38,(62,65,69,72)),(43,(59,65,67,71)),(36,(60,64,67,71)),(45,(61,64,67,70))]
+            pul=lambda f,q,du:np.where((f*q)%1<du,1.,-1.)-(2*du-1); tri=lambda f,q:np.round((4*abs((f*q)%1-.5)-1)*8)/8
+            tune=[81,0,77,79,0,77,74,0, 71,74,0,79,77,0,74,0, 76,0,79,84,0,83,79,0, 76,0,73,76,79,0,82,0, 81,0,86,84,0,81,77,0, 79,0,77,74,0,71,74,77, 76,79,0,76,72,0,71,72, 73,0,76,0,79,76,73,0]
+            for i in range(int(F.DUR/e8)+1):
+                t=i*e8; ro,cs=ch[(i//8)%4]; k=i%8
+                if hu[0]<t<hu[1]: continue
+                lo=any(a<=t<b for a,b in mu['low']); m=tune[i%64]
+                for j in range(4): q=T(e8/4+.01); put(mus,pul(hz(cs[j]+12*(k in(3,6))),q,.5)*np.clip((e8/4+.01-q)/.01,0,1),t+j*e8/4,.022,.45*(-1)**j)
+                q=T(e8*.8); put(mus,tri(hz(ro+(12 if k in(2,5,7) else 0)),q)*np.clip((e8*.8-q)/.02,0,1),t,.20 if not lo or k%2==0 else 0)
+                if lo: continue
+                if m: q=T(.26); put(mus,pul(hz(m)*(1+.004*np.sin(2*np.pi*6*q)*(q>.1)),q,.25)*np.exp(-q*7)*np.minimum(1,q/.002),t,.072,-.15); put(mus,pul(hz(m),q,.25)*np.exp(-q*8),t+e8*1.5,.020,.5)
+                nz=lambda d,h:(lambda q:np.repeat(r.uniform(-1,1,len(q)//h+1),h)[:len(q)]*np.exp(-q*d))(T(.13))
+                if k in(0,3,4): q=T(.12); put(mus,tri(1,150*q*np.exp(-q*9))*np.exp(-q*14),t,.34)
+                if k in(2,6): put(mus,nz(28,6),t,.13)
+                put(mus,nz(75,2),t,.045,.3)
         for i in range(0 if wz else int(F.DUR/s8)+1):
             t=i*s8; ro,ch=mu['prog'][(i//8)%4]; k=i%8; p=mu['pat'][k]
             if dr[0]<t<dr[1]: continue
@@ -111,6 +127,9 @@ def go(name):
             elif k=='hoof': q=T(.16); put(fx,(sn(620,q)*np.exp(-q*55)+.7*sn(290,q)*np.exp(-q*32)+.3*flt(r.normal(size=len(q)),1800,'low')*np.exp(-q*90)),t,.62)
             elif k=='chime': [put(fx,(lambda q:(sn(f,q)+.3*sn(2*f,q))*np.exp(-q*4.5)*np.minimum(1,q/.004))(T(.9)),t+.16*j,.26) for j,f in enumerate((587.3,880,1174.7))]
             elif k=='crumble': [put(fx,(lambda q:(flt(r.normal(size=len(q)),[300,2600],'band')+.8*sn(r.uniform(140,420),q))*np.exp(-q*38))(T(.13)),t+.045*j+r.uniform(0,.03),.5*(1-j/16),r.uniform(-.6,.6)) for j in range(13)]
+            elif k in('blip','coins','up','buzz'):   # console sounds
+                S={'blip':[(740,.05),(988,.07)],'coins':[(f,.045) for f in(1047,1319,1175,1480,1319,1760)],'up':[(f,.055) for f in(392,494,587,698,880,1109)],'buzz':[(185,.11),(139,.2)]}[k]; o=0
+                for f,d in S: q=T(d); put(fx,np.where((f*q)%1<(.5 if k!='coins' else .25),1.,-1.)*np.clip((d-q)/.01,0,1),t+o,.17); o+=d
             elif k=='bounce': q=T(.14); put(fx,sn(165,q)*np.exp(-q*30),t,.32,.3)
     v,_=sf.read(f'{name}/vo.wav'); v=resample_poly(v,2,1)[:N]; v=np.pad(v,(0,N-len(v))); v=flt(v,75,'high'); v/=abs(v).max(); v=np.tanh(1.5*v)/np.tanh(1.5)*.82
     e=np.convolve(abs(v),np.ones(4800)/4800,'same'); duck=1-.5*np.clip(e/.09,0,1); m=mus*duck[:,None]*mg+fx*fg+v[:,None]; k=int(.12*SR); m[-k:]*=np.linspace(1,0,k)[:,None]
